@@ -579,7 +579,7 @@ ${consultForm.message || "Executive strategy consultation requested directly wit
             
             {/* Left Column: Executive Bio & Copy */}
             <motion.div
-              initial={{ opacity: 0, y: 30 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, ease: "easeOut" }}
               className="lg:col-span-7"

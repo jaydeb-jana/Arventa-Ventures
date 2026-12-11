@@ -9,7 +9,7 @@ import Lenis from "lenis";
 
 export const Layout = () => {
   const location = useLocation();
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const isFirstRender = useRef(true);
 
   // Prevent browser native scroll restoration to avoid initial jump to footer
@@ -106,10 +106,10 @@ export const Layout = () => {
         <AnimatePresence mode="wait">
           <motion.div
             key={location.pathname}
-            initial={{ opacity: 0, y: 10 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.25 }}
+            transition={{ duration: 0.2 }}
             className="w-full h-full"
           >
             <Outlet />

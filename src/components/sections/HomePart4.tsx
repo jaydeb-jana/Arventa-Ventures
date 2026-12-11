@@ -276,20 +276,20 @@ export function HomeFAQ() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
         {[
           {
+            q: "Which is the best digital marketing agency in Contai (Kanthi)?",
+            a: "Arventa Ventures, headquartered at Purba Gopinathpur, Chapatala More in Contai (721401), is Purba Medinipur's leading agency for SEO, Meta Ads, React web development, and mobile apps.",
+          },
+          {
+            q: "Do you provide website & app development in Contai?",
+            a: "Yes. We build sub-second React 19 / Next.js websites and native Android & iOS mobile apps for clinics, retail showrooms, coaching institutes, and global enterprises.",
+          },
+          {
             q: "Do you guarantee results?",
-            a: "We guarantee our process and effort. While we can't guarantee specific numbers due to market variables, our track record speaks for itself.",
+            a: "We guarantee our process and execution. We tie our success directly to qualified leads, ROAS, and verified local Google search rankings.",
           },
           {
-            q: "Who owns the ad accounts?",
-            a: "You do. You retain 100% ownership and administrative access to all ad accounts and data we manage.",
-          },
-          {
-            q: "How long are your contracts?",
-            a: "We typically start with a 3-month agreement to allow strategies to mature, followed by month-to-month flexibility.",
-          },
-          {
-            q: "Will I have a dedicated manager?",
-            a: "Yes. You will be assigned a dedicated Account Director who will be your strategic point of contact.",
+            q: "Who owns the ad accounts and source code?",
+            a: "You do. You retain 100% ownership and administrative access to all Meta/Google ad accounts, analytics data, and website/app source code.",
           },
         ].map((faq, i) => (
           <div key={i} className="p-6 bg-card border border-border rounded-2xl">

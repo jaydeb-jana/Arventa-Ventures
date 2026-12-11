@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Shield, Lock, Eye, Database, FileText, Server, Globe, Mail } from "lucide-react";
 import { Section } from "@/src/components/ui/Section";
+import { SEO } from "@/src/components/common/SEO";
 
 export default function PrivacyPolicy() {
   const [activeSection, setActiveSection] = useState("introduction");
@@ -88,7 +89,7 @@ export default function PrivacyPolicy() {
       content: `If you have any questions about this privacy policy or our privacy practices, please contact us at:
       
       Email: info@arventaventures.online
-      Address: Purba Gopinathpur, Chapatala, More, Contai, West Bengal 721442
+      Address: Purba Gopinathpur, Chapatala More, Contai, West Bengal 721401
       
       You have the right to make a complaint at any time to the relevant supervisory authority for data protection issues. We would, however, appreciate the chance to deal with your concerns before you approach the authority so please contact us in the first instance.`
     }
@@ -114,7 +115,7 @@ export default function PrivacyPolicy() {
 
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
-  }, [sections]);
+  }, []);
 
   const scrollToSection = (id: string) => {
     const element = document.getElementById(id);
@@ -126,6 +127,13 @@ export default function PrivacyPolicy() {
 
   return (
     <div className="flex flex-col min-h-screen pt-24 bg-background">
+      <SEO
+        title="Privacy Policy | Arventa Ventures"
+        description="Privacy Policy for Arventa Ventures detailing data collection, protection, retention, and legal rights."
+        keywords="Arventa Ventures Privacy Policy"
+        canonicalUrl="/privacy"
+        noindex={true}
+      />
       {/* Hero Section */}
       <section className="relative py-20 md:py-32 overflow-hidden border-b border-slate-800 bg-slate-950">
         <div className="absolute inset-0 bg-gradient-to-b from-orange-500/10 via-slate-900/5 to-transparent pointer-events-none"></div>

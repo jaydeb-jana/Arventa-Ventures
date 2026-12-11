@@ -37,21 +37,24 @@ export function HeroSection() {
 
       <div className="max-w-7xl mx-auto px-6 lg:px-8 relative z-10 text-center">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
+          transition={{ duration: 0.6, ease: "easeOut" }}
           className="max-w-4xl mx-auto"
         >
           <span className="inline-flex items-center gap-2 rounded-full px-3.5 sm:px-4 py-1.5 text-[11px] sm:text-sm font-semibold bg-orange-500/10 text-orange-400 ring-1 ring-inset ring-orange-500/30 mb-6 sm:mb-8 shadow-sm text-center">
             <Sparkles className="w-3.5 sm:w-4 h-3.5 sm:h-4 text-amber-400 shrink-0" />
-            <span>Contai (HQ) • Digital Marketing • Web & App Development</span>
+            <span>Arventa Ventures • Contai (Kanthi) Headquarters • West Bengal 721401</span>
           </span>
-          <h1 className="text-3xl sm:text-5xl md:text-7xl font-black tracking-tight text-white mb-6 sm:mb-8 leading-[1.15]">
-            We Don't Just Market Brands. <br className="hidden md:block" />
-            <span className="text-gradient">We Build Them.</span>
+          <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black tracking-tight text-white mb-4 sm:mb-6 leading-[1.12]">
+            Best Digital Marketing Agency in{" "}
+            <span className="text-gradient">Contai (Kanthi)</span>
           </h1>
-          <p className="text-xl leading-relaxed text-slate-300 mb-10 max-w-2xl mx-auto">
-            Partner with Contai's premier full-service digital agency. Headquartered at Chapatala More, Contai, we combine high-ROI Meta Ads and local Google SEO with sub-second React web development, mobile apps, and custom software engineering.
+          <p className="text-lg sm:text-2xl font-bold text-slate-200 mb-4">
+            We Don&apos;t Just Market Brands. We Build Them.
+          </p>
+          <p className="text-base sm:text-xl leading-relaxed text-slate-300 mb-10 max-w-2xl mx-auto">
+            Partner with Contai&apos;s premier digital marketing agency, web development company, and app development firm at Chapatala More, Contai. We combine high-ROI Meta Ads and #1 local Google SEO with sub-second React websites and mobile software across Purba Medinipur &amp; India.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Button asChild size="lg" className="w-full sm:w-auto font-bold bg-orange-500 hover:bg-orange-600">
@@ -65,8 +68,17 @@ export function HeroSection() {
               size="lg"
               className="w-full sm:w-auto"
             >
-              <Link to="/services">Explore Our Services</Link>
+              <Link to="/location/contai">Explore Contai (HQ) Services</Link>
             </Button>
+          </div>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs sm:text-sm text-slate-400">
+            <Link to="/services/web-development/in/contai" className="hover:text-orange-400 underline underline-offset-4">Web Development in Contai</Link>
+            <span>•</span>
+            <Link to="/services/app-development/in/contai" className="hover:text-orange-400 underline underline-offset-4">App Development in Contai</Link>
+            <span>•</span>
+            <Link to="/services/seo-services/in/contai" className="hover:text-orange-400 underline underline-offset-4">SEO Agency Contai</Link>
+            <span>•</span>
+            <Link to="/services/meta-ads/in/contai" className="hover:text-orange-400 underline underline-offset-4">Meta Ads Contai</Link>
           </div>
         </motion.div>
       </div>

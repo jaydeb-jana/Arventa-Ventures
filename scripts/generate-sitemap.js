@@ -23,7 +23,6 @@ function wrapUrlset(urlEntries) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <?xml-stylesheet type="text/xsl" href="/sitemap.xsl"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:xhtml="http://www.w3.org/1999/xhtml"
         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
         http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
@@ -33,7 +32,7 @@ ${urlEntries.join('')}
 }
 
 async function generateSitemap() {
-  console.log('Generating standard XML Sitemap for arventaventures.online (Only real existing pages)...');
+  console.log('Generating clean XML Sitemap for arventaventures.online (Only verified existing pages)...');
 
   const DOMAIN = 'https://arventaventures.online';
   const TODAY = new Date().toISOString().split('T')[0];
@@ -41,41 +40,21 @@ async function generateSitemap() {
 
   // Import real project data
   const { blogPosts } = await import('../src/data/blogs.ts');
-  const { infoData } = await import('../src/data/pageContent.ts');
+  const { servicesData } = await import('../src/data/pageContent.ts');
   const { topLocationsMap } = await import('../src/data/topLocationsDetailedData.ts');
 
-  const supportedLangs = [
-    { code: 'en', param: '' },
-    { code: 'bn', param: '?lang=bn' },
-    { code: 'hi', param: '?lang=hi' },
-    { code: 'te', param: '?lang=te' },
-    { code: 'ta', param: '?lang=ta' },
-    { code: 'mr', param: '?lang=mr' },
-    { code: 'gu', param: '?lang=gu' },
-  ];
-
-  function buildHreflangTags(basePath) {
-    const links = supportedLangs.map(l => {
-      const fullUrl = escapeXml(`${DOMAIN}${basePath}${l.param}`);
-      return `    <xhtml:link rel="alternate" hreflang="${l.code}" href="${fullUrl}"/>`;
-    });
-    const defaultUrl = escapeXml(`${DOMAIN}${basePath}`);
-    links.push(`    <xhtml:link rel="alternate" hreflang="x-default" href="${defaultUrl}"/>`);
-    return links.join('\n');
-  }
-
   function createUrlEntry(urlPath, priority = '0.80', changefreq = 'weekly') {
+    const fullUrl = escapeXml(`${DOMAIN}${urlPath}`);
     return `
   <url>
-    <loc>${DOMAIN}${urlPath}</loc>
-${buildHreflangTags(urlPath)}
+    <loc>${fullUrl}</loc>
     <lastmod>${TODAY}</lastmod>
     <changefreq>${changefreq}</changefreq>
     <priority>${priority}</priority>
   </url>`;
   }
 
-  // 1. Real Core Company Pages (12)
+  // 1. Real Indexable Core Company Pages (10 — excluding noindex legal pages)
   const mainPages = [
     { path: '/', priority: '1.0', changefreq: 'daily' },
     { path: '/about', priority: '0.85', changefreq: 'weekly' },
@@ -87,8 +66,6 @@ ${buildHreflangTags(urlPath)}
     { path: '/blog', priority: '0.90', changefreq: 'daily' },
     { path: '/contact', priority: '0.90', changefreq: 'weekly' },
     { path: '/faq', priority: '0.75', changefreq: 'monthly' },
-    { path: '/privacy', priority: '0.30', changefreq: 'yearly' },
-    { path: '/terms', priority: '0.30', changefreq: 'yearly' },
   ];
   const pageEntries = mainPages.map(p => createUrlEntry(p.path, p.priority, p.changefreq));
 
@@ -101,45 +78,40 @@ ${buildHreflangTags(urlPath)}
     '/services/video-marketing',
     '/services/branding',
   ];
-  const serviceEntries = coreServices.map(path => createUrlEntry(path, '0.90', 'weekly'));
+  const serviceEntries = coreServices.map(p => createUrlEntry(p, '0.90', 'weekly'));
 
-  // 3. Real Location Hubs (11 - Contai Priority 0.95)
-  const realLocations = Object.keys(topLocationsMap);
-  const locationEntries = realLocations.map(citySlug => {
-    const isContaiOrKanthi = citySlug === 'contai' || citySlug === 'kanthi';
-    return createUrlEntry(
-      `/location/${citySlug}`,
-      isContaiOrKanthi ? '0.95' : '0.85',
-      isContaiOrKanthi ? 'daily' : 'weekly'
-    );
-  });
+  // 3. Real Detailed Location Hubs (Contai & Kanthi prioritized)
+  const allLocationSlugs = Object.keys(topLocationsMap);
 
-  // 4. Real Contai Localized Service Pages (5)
+  const primaryLocationEntries = allLocationSlugs
+    .filter(citySlug => citySlug === 'contai' || citySlug === 'kanthi')
+    .map(citySlug => createUrlEntry(`/location/${citySlug}`, '0.95', 'daily'));
+
+  const secondaryLocationEntries = allLocationSlugs
+    .filter(citySlug => citySlug !== 'contai' && citySlug !== 'kanthi')
+    .map(citySlug => createUrlEntry(`/location/${citySlug}`, '0.85', 'weekly'));
+
+  // 4. Verified Working Contai Localized Service Pages (5)
   const contaiServices = [
-    '/services/web-development/in/contai',
-    '/services/app-development/in/contai',
-    '/services/seo-services/in/contai',
-    '/services/meta-ads/in/contai',
-    '/services/video-marketing/in/contai',
-  ];
-  const contaiServiceEntries = contaiServices.map(path => createUrlEntry(path, '0.90', 'daily'));
+    'web-development',
+    'app-development',
+    'seo-services',
+    'meta-ads',
+    'video-marketing',
+  ].map(slug => `/services/${slug}/in/contai`);
+  const contaiServiceEntries = contaiServices.map(p => createUrlEntry(p, '0.90', 'daily'));
 
-  // 5. Real Info Detail Pages (7)
-  const realInfoSlugs = Object.keys(infoData);
-  const infoEntries = realInfoSlugs.map(slug => createUrlEntry(`/info/${slug}`, '0.80', 'weekly'));
-
-  // 6. Real Blog Posts (40)
+  // 5. Real Blog Posts (40)
   const blogEntries = blogPosts.map(post => createUrlEntry(`/blog/${post.id}`, '0.85', 'weekly'));
 
-  // Combine ONLY currently existing real URLs
+  // Combine ONLY verified, currently linked & non-redirecting URLs
   const allRealUrls = [
     ...pageEntries,
-    ...locationEntries.filter((_, idx) => realLocations[idx] === 'contai' || realLocations[idx] === 'kanthi'),
+    ...primaryLocationEntries,
     ...contaiServiceEntries,
     ...serviceEntries,
-    ...locationEntries.filter((_, idx) => realLocations[idx] !== 'contai' && realLocations[idx] !== 'kanthi'),
+    ...secondaryLocationEntries,
     ...blogEntries,
-    ...infoEntries,
   ];
 
   // Write single standard sitemap.xml

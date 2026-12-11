@@ -31,13 +31,18 @@ export const SEO: React.FC<SEOProps> = ({
   hreflangs,
   noindex = false,
 }) => {
-  const fullTitle = title 
-    ? `${title} | ${DEFAULT_SITE_NAME}` 
+  const fullTitle = title
+    ? (title.toLowerCase().includes("arventa ventures") ? title : `${title} | ${DEFAULT_SITE_NAME}`)
     : DEFAULT_TITLE;
 
-  const currentCanonical = canonicalUrl 
-    ? (canonicalUrl.startsWith("http") ? canonicalUrl : `${DEFAULT_DOMAIN}${canonicalUrl}`) 
-    : DEFAULT_DOMAIN;
+  const normalizeCanonical = (raw?: string) => {
+    if (!raw || raw === "/") return `${DEFAULT_DOMAIN}/`;
+    const clean = raw.split("?")[0].replace(/\/+$/, "");
+    if (clean.startsWith("http")) return clean;
+    return `${DEFAULT_DOMAIN}${clean.startsWith("/") ? clean : `/${clean}`}`;
+  };
+
+  const currentCanonical = normalizeCanonical(canonicalUrl);
 
   // Base Organization & LocalBusiness Schema
   const organizationSchema = {
@@ -46,7 +51,7 @@ export const SEO: React.FC<SEOProps> = ({
     "name": "Arventa Ventures",
     "alternateName": ["Arventa", "Arventa Ventures Contai", "Arventa Ventures Kanthi"],
     "url": DEFAULT_DOMAIN,
-    "logo": `${DEFAULT_DOMAIN}/logo.png`,
+    "logo": `${DEFAULT_DOMAIN}/images/arventa-logo.webp`,
     "image": `${DEFAULT_DOMAIN}/images/about-team-hq.webp`,
     "description": DEFAULT_DESCRIPTION,
     "telephone": "+917872490719",
@@ -164,15 +169,6 @@ export const SEO: React.FC<SEOProps> = ({
       <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"} />
       <link rel="canonical" href={currentCanonical} />
 
-      {/* Favicons (Google Search Compliant) */}
-      <link rel="icon" href="/favicon.ico" sizes="48x48" />
-      <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-      <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
-      <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />
-      <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
-      <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-      <link rel="shortcut icon" href="/favicon-48.png" />
-
       {/* Multilingual / Hreflang Tags */}
       {hreflangs && hreflangs.map((item) => (
         <link key={item.lang} rel="alternate" hrefLang={item.lang} href={item.href} />
@@ -193,13 +189,15 @@ export const SEO: React.FC<SEOProps> = ({
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={ogImage} />
 
-      {/* Organization Schema */}
-      <script type="application/ld+json">
-        {JSON.stringify(organizationSchema)}
-      </script>
+      {/* Organization Schema (only on indexable pages) */}
+      {!noindex && (
+        <script type="application/ld+json">
+          {JSON.stringify(organizationSchema)}
+        </script>
+      )}
 
       {/* Custom Page Schema */}
-      {structuredData && (
+      {!noindex && structuredData && (
         <script type="application/ld+json">
           {JSON.stringify(structuredData)}
         </script>

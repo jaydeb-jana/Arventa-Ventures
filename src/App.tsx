@@ -29,39 +29,45 @@ const Terms = lazy(() => import("@/src/pages/Terms"));
 const Contact = lazy(() => import("@/src/pages/Contact"));
 const NotFound = lazy(() => import("@/src/pages/NotFound"));
 
-export default function App() {
+export function AppRoutes() {
   return (
     <ThemeProvider>
       <LanguageProvider>
-        <BrowserRouter>
-          <Suspense fallback={<PageLoader isLoading={true} />}>
-            <Routes>
-              <Route path="/" element={<Layout />}>
-                <Route index element={<Home />} />
-                <Route path="about" element={<About />} />
-                <Route path="ceo" element={<Ceo />} />
-                <Route path="services" element={<Services />} />
-                <Route path="services/:slug" element={<ServiceDetail />} />
-                <Route path="services/:slug/in/:city" element={<ServiceLocationTemplate />} />
-                <Route path="locations" element={<Navigate to="/location/contai" replace />} />
-                <Route path="location/:city" element={<LocationTemplate />} />
-                <Route path="info/:slug" element={<InfoDetail />} />
-                <Route path="portfolio" element={<Portfolio />} />
-                <Route path="industries" element={<Industries />} />
-                <Route path="pricing" element={<Pricing />} />
-                <Route path="blog" element={<Blog />} />
-                <Route path="blog/:id" element={<BlogPost />} />
-                <Route path="faq" element={<FAQ />} />
-                <Route path="privacy" element={<PrivacyPolicy />} />
-                <Route path="terms" element={<Terms />} />
-                <Route path="contact" element={<Contact />} />
-                <Route path="404" element={<NotFound />} />
-                <Route path="*" element={<NotFound />} />
-              </Route>
-            </Routes>
-          </Suspense>
-        </BrowserRouter>
+        <Suspense fallback={<PageLoader isLoading={false} />}>
+          <Routes>
+            <Route path="/" element={<Layout />}>
+              <Route index element={<Home />} />
+              <Route path="about" element={<About />} />
+              <Route path="ceo" element={<Ceo />} />
+              <Route path="services" element={<Services />} />
+              <Route path="services/:slug" element={<ServiceDetail />} />
+              <Route path="services/:slug/in/:city" element={<ServiceLocationTemplate />} />
+              <Route path="locations" element={<Navigate to="/location/contai" replace />} />
+              <Route path="location/:city" element={<LocationTemplate />} />
+              <Route path="info/:slug" element={<InfoDetail />} />
+              <Route path="portfolio" element={<Portfolio />} />
+              <Route path="industries" element={<Industries />} />
+              <Route path="pricing" element={<Pricing />} />
+              <Route path="blog" element={<Blog />} />
+              <Route path="blog/:id" element={<BlogPost />} />
+              <Route path="faq" element={<FAQ />} />
+              <Route path="privacy" element={<PrivacyPolicy />} />
+              <Route path="terms" element={<Terms />} />
+              <Route path="contact" element={<Contact />} />
+              <Route path="404" element={<NotFound />} />
+              <Route path="*" element={<NotFound />} />
+            </Route>
+          </Routes>
+        </Suspense>
       </LanguageProvider>
     </ThemeProvider>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AppRoutes />
+    </BrowserRouter>
   );
 }

@@ -321,7 +321,7 @@ export default function ServiceDetail() {
             
             {/* Left Content Column */}
             <motion.div
-              initial={{ opacity: 0, y: 25 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7 }}
               className="lg:col-span-7"

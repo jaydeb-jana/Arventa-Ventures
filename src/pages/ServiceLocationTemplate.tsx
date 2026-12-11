@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo } from "react";
 import { useLanguage } from "@/src/contexts/LanguageContext";
 import { useParams, Navigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -6,6 +6,7 @@ import { Section } from "@/src/components/ui/Section";
 import { Button } from "@/src/components/ui/Button";
 import { CheckCircle2, ArrowRight, MapPin, TrendingUp, PlayCircle, Users, Target } from "lucide-react";
 import { servicesData } from "@/src/data/pageContent";
+import { servicesDetailedMap } from "@/src/data/servicesDetailedData";
 import { SEO } from "@/src/components/common/SEO";
 
 function getLangDict<T>(dict: Record<string, T>, selectedLang: string): T {
@@ -69,11 +70,69 @@ const translations = {
   const { slug, city } = useParams();
   const { lang } = useLanguage();
   const t = getLangDict(translations, lang);
-  const [data, setData] = useState<any>(null);
 
   const formattedCity = city 
     ? city.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')
-    : 'Your City';
+    : 'Contai';
+
+  // Synchronously resolve data from either multilingual servicesData or servicesDetailedMap
+  const data = useMemo(() => {
+    if (!slug) return null;
+    const cleanSlug = slug.toLowerCase().trim();
+
+    const slugAliasMap: Record<string, string> = {
+      "seo-services": "search-engine-optimization",
+      "seo": "search-engine-optimization",
+      "meta-ads": "paid-advertising",
+      "facebook-ads": "paid-advertising",
+      "paid-ads": "paid-advertising",
+      "google-ads": "paid-advertising",
+      "branding": "brand-identity",
+      "creative-design": "brand-identity",
+      "video-creator": "video-marketing",
+      "social-media": "video-marketing",
+    };
+
+    const contentKey = servicesData[cleanSlug] ? cleanSlug : slugAliasMap[cleanSlug];
+    const detailedItem = servicesDetailedMap[cleanSlug];
+
+    if (detailedItem && cleanSlug !== "video-marketing") {
+      const shortTitles: Record<string, string> = {
+        "web-development": "Web Development",
+        "website-development": "Web Development",
+        "app-development": "App Development",
+        "app-software-development": "App & Software Development",
+        "custom-software": "Custom Software Development",
+        "meta-ads": "Meta Ads & Performance Marketing",
+        "facebook-ads": "Meta Ads Marketing",
+        "seo-services": "SEO & Local Google Ranking",
+        "seo": "SEO Services",
+        "branding": "Brand Identity Design",
+      };
+      const fallbackLocalized = contentKey && servicesData[contentKey] ? (servicesData[contentKey][lang] || servicesData[contentKey].en) : null;
+      return {
+        title: lang !== "en" && fallbackLocalized?.title ? fallbackLocalized.title : (shortTitles[cleanSlug] || detailedItem.title),
+        subtitle: lang !== "en" && fallbackLocalized?.subtitle ? fallbackLocalized.subtitle : detailedItem.subtitle,
+        desc: lang !== "en" && fallbackLocalized?.desc ? fallbackLocalized.desc : detailedItem.overview,
+        features: lang !== "en" && fallbackLocalized?.features ? fallbackLocalized.features : detailedItem.capabilities.slice(0, 4).map((c) => c.title),
+        image: detailedItem.image || "/images/creative-strategy-studio.webp",
+      };
+    }
+
+    if (contentKey && servicesData[contentKey]) {
+      const raw = servicesData[contentKey];
+      const localized = raw[lang] || raw.en || raw;
+      return {
+        title: localized.title || "Digital Marketing",
+        subtitle: localized.subtitle || "",
+        desc: localized.desc || "",
+        features: localized.features || [],
+        image: raw.image || "/images/creative-strategy-studio.webp",
+      };
+    }
+
+    return null;
+  }, [slug, lang]);
 
   const tAdvantage = getLangDict({
     en: {
@@ -394,54 +453,44 @@ const translations = {
 
 
   useEffect(() => {
-    if (slug && servicesData[slug]) {
-      setData(servicesData[slug]);
+    if (typeof window !== "undefined") {
       window.scrollTo(0, 0);
-      document.title = `${servicesData[slug].title} Services in ${formattedCity} | Arventa Ventures`;
-      
-      
-      // Dynamic SEO Meta Description
-      const metaDescription = document.querySelector('meta[name="description"]');
-      const descText = `Looking for top-tier ${servicesData[slug].title.toLowerCase()} services in ${formattedCity}? Arventa Ventures helps brands in ${formattedCity} dominate their market with data-driven strategies.`;
-      
-      if (metaDescription) {
-        metaDescription.setAttribute("content", descText);
-      } else {
-        const meta = document.createElement('meta');
-        meta.name = "description";
-        meta.content = descText;
-        document.head.appendChild(meta);
-      }
     }
   }, [slug, formattedCity]);
 
-  if (!slug || !city || (!servicesData[slug] && data === null)) {
-    if (!servicesData[slug as string]) {
-      return <Navigate to="/services" replace />;
-    }
+  if (!slug || !city || !data) {
+    return <Navigate to="/services" replace />;
   }
 
-  if (!data) return null;
+  const mapUrl = `https://maps.google.com/maps?q=${encodeURIComponent(formattedCity + ', West Bengal, India')}&t=&z=12&ie=UTF8&iwloc=&output=embed`;
 
-  const mapUrl = `https://maps.google.com/maps?q=${encodeURIComponent(formattedCity + ', India')}&t=&z=12&ie=UTF8&iwloc=&output=embed`;
+  const citySlug = city.toLowerCase();
+  const isContai = citySlug === 'contai' || citySlug === 'kanthi';
 
   const serviceLocationSchema = {
     "@context": "https://schema.org",
     "@type": "Service",
     "name": `${data.title} in ${formattedCity}`,
+    "serviceType": data.title,
     "provider": {
       "@type": "LocalBusiness",
-      "name": `Arventa Ventures ${formattedCity}`,
-      "telephone": "+917872490719"
+      "name": isContai ? "Arventa Ventures - Contai Headquarters" : `Arventa Ventures ${formattedCity}`,
+      "telephone": "+917872490719",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Purba Gopinathpur, Chapatala More",
+        "addressLocality": "Contai",
+        "addressRegion": "West Bengal",
+        "postalCode": "721401",
+        "addressCountry": "IN"
+      }
     },
     "areaServed": {
       "@type": "City",
       "name": formattedCity
     },
-    "description": `Top ${data.title} agency in ${formattedCity}. Drive targeted business leads and growth.`
+    "description": `Top ${data.title} agency in ${formattedCity}. Drive targeted business leads and growth with Arventa Ventures.`
   };
-
-  const citySlug = city.toLowerCase();
   const serviceLocationHreflangs = [
     { lang: 'en', href: `https://arventaventures.online/services/${slug}/in/${citySlug}` },
     { lang: 'bn', href: `https://arventaventures.online/services/${slug}/in/${citySlug}?lang=bn` },
@@ -473,7 +522,7 @@ const translations = {
         <div className="max-w-7xl mx-auto px-4 md:px-6 relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
             <motion.div
-              initial={{ opacity: 0, y: 30 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, ease: "easeOut" }}
             >

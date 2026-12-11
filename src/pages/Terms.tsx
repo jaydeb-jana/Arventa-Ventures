@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { FileText, ShieldAlert, CheckCircle, Scale, AlertTriangle, Mail, BookOpen } from "lucide-react";
 import { Section } from "@/src/components/ui/Section";
+import { SEO } from "@/src/components/common/SEO";
 
 export default function Terms() {
   const [activeSection, setActiveSection] = useState("acceptance");
@@ -55,7 +56,7 @@ export default function Terms() {
       content: `If you have any questions or concerns regarding these Terms and Conditions, please contact our legal team:
       
       Email: info@arventaventures.online
-      Address: Purba Gopinathpur, Chapatala, More, Contai, West Bengal 721442`
+      Address: Purba Gopinathpur, Chapatala More, Contai, West Bengal 721401`
     }
   ];
 
@@ -79,7 +80,7 @@ export default function Terms() {
 
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
-  }, [sections]);
+  }, []);
 
   const scrollToSection = (id: string) => {
     const element = document.getElementById(id);
@@ -91,6 +92,13 @@ export default function Terms() {
 
   return (
     <div className="flex flex-col min-h-screen pt-24 bg-background">
+      <SEO
+        title="Terms & Conditions | Arventa Ventures"
+        description="Terms and Conditions governing the use of Arventa Ventures website and digital services."
+        keywords="Arventa Ventures Terms and Conditions"
+        canonicalUrl="/terms"
+        noindex={true}
+      />
       {/* Hero Section */}
       <section className="relative py-20 md:py-32 overflow-hidden border-b border-slate-800 bg-slate-950">
         <div className="absolute inset-0 bg-gradient-to-b from-orange-500/10 via-slate-900/5 to-transparent pointer-events-none"></div>
